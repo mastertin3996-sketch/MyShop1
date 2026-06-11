@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MyShop1
 
-## Getting Started
+Демо інтернет-магазин на **Next.js 16 + Prisma 7** (SQLite для прототипу).
 
-First, run the development server:
+## Стек
+
+- **Next.js 16** (App Router, Turbopack, React 19)
+- **Prisma 7** з driver-adapter `@prisma/adapter-better-sqlite3`
+- **Tailwind CSS 4**
+- **TypeScript**
+
+## Швидкий старт
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env      # DATABASE_URL="file:./dev.db"
+npm run db:push           # створити схему БД
+npm run seed              # наповнити демо-товарами
+npm run dev               # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Скрипти
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Команда           | Опис                              |
+| ----------------- | --------------------------------- |
+| `npm run dev`     | Запуск дев-сервера                |
+| `npm run build`   | Продакшн-збірка                   |
+| `npm run db:push` | Синхронізація схеми Prisma з БД    |
+| `npm run seed`    | Наповнення демо-даними            |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Модель даних
 
-## Learn More
+- **Product** — товар (назва, опис, ціна в копійках, залишок)
+- **Order** — замовлення (клієнт, статус, сума)
+- **OrderItem** — позиція замовлення
 
-To learn more about Next.js, take a look at the following resources:
+## Перехід на PostgreSQL
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. У `prisma/schema.prisma` змінити `datasource db { provider = "postgresql" }`.
+2. Замінити адаптер у `lib/prisma.ts` на `@prisma/adapter-pg`.
+3. Оновити `DATABASE_URL` на рядок підключення до Postgres.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> Prisma 7: схема не містить `url` — рядок підключення задається в `prisma.config.ts`,
+> а `PrismaClient` потребує driver-adapter.
